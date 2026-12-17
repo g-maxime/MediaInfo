@@ -33,6 +33,11 @@ if (Test-Path "${artifact}") {
     Remove-Item -Force "${artifact}"
 }
 
+$artifact = "${release_directory}\MediaInfo_GUI_${version}_Windows_${arch_alt}_DebugInfo.zip"
+if (Test-Path "${artifact}") {
+    Remove-Item -Force "${artifact}"
+}
+
 $artifact = "${release_directory}\MediaInfo_GUI_${version}_Windows_${arch_alt}.exe"
 if (Test-Path "${artifact}") {
     Remove-Item -Force "${artifact}"
@@ -65,6 +70,20 @@ Push-Location "${release_directory}"
         Copy-Item -Force "..\Readme_GUI_Windows.txt" "ReadMe.txt"
         ### Archive
         7za.exe a -r -t7z -mx9 "..\MediaInfo_GUI_${version}_Windows_${arch_alt}_WithoutInstaller.7z" *
+        ### Debug info
+        if ("${arch}" -eq "ARM64") {
+            7za.exe a -tzip -mx9 "..\MediaInfo_GUI_${version}_Windows_${arch_alt}_DebugInfo.zip" "..\..\..\MediaInfoLib\Project\MSVC2022\${arch}EC\Release\MediaInfo.pdb"
+        }
+        else {
+            7za.exe a -tzip -mx9 "..\MediaInfo_GUI_${version}_Windows_${arch_alt}_DebugInfo.zip" "..\..\..\MediaInfoLib\Project\MSVC2022\${arch}\Release\MediaInfo.pdb"
+        }
+        if (Test-Path "..\..\..\MediaInfoLib\Project\MSVC2022\${arch}\Release\MediaInfo_InfoTip.pdb") {
+            7za.exe a -tzip -mx9 "..\MediaInfo_GUI_${version}_Windows_${arch_alt}_DebugInfo.zip" "..\..\..\MediaInfoLib\Project\MSVC2022\${arch}\Release\MediaInfo_InfoTip.pdb"
+        }
+        # PDB of the Borland (C++Builder) GUI: only generated when the project is built with the Win64x (Modern) toolchain
+        if (Test-Path "..\..\Project\BCB\GUI\${arch_bcb}\Release\MediaInfo_GUI.pdb") {
+            7za.exe a -tzip -mx9 "..\MediaInfo_GUI_${version}_Windows_${arch_alt}_DebugInfo.zip" "..\..\Project\BCB\GUI\${arch_bcb}\Release\MediaInfo_GUI.pdb"
+        }
     Pop-Location
 Pop-Location
 
