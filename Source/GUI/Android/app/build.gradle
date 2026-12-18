@@ -15,7 +15,7 @@ android {
         applicationId "net.mediaarea.mediainfo"
         multiDexEnabled = true
         minSdkVersion 21
-        versionCode 61
+        versionCode 62
         versionName "26.12"
         targetSdkVersion 37
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
